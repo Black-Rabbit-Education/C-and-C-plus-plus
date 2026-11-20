@@ -2628,7 +2628,146 @@
                     <h1 id="title">7.1 库</h1>
                 
                     
-                    <h2>库的基本语法<a id="库的基本语法" class="toc-anchor" name="库的基本语法" href="#库的基本语法">#</a></h2><p>&nbsp;</p><h2>命名空间<a id="命名空间" class="toc-anchor" name="命名空间" href="#命名空间">#</a></h2>
+                    <p>1.1 的讲解里提过：库是别人已经做好的代码(通常库内部是包含了一些写好的类或函数等)，我们直接拿来用。</p><p>这一章讲的是<strong>预处理</strong>，所有以 <code spellcheck="false">#</code> 开头的都是预处理代码。</p><h2>创建一个库<a id="创建一个库" class="toc-anchor" name="创建一个库" href="#创建一个库">#</a></h2><p>只需要新建一个文件，将文件后缀名改为<code spellcheck="false">.h</code>即可。</p><p>然后你可以在里面写入任何东西，但是记住，一个项目只能有一个<code spellcheck="false">main</code>函数</p><h2>库的基本语法<a id="库的基本语法" class="toc-anchor" name="库的基本语法" href="#库的基本语法">#</a></h2><p>先说 <code spellcheck="false">#include</code> 到底干了什么：<strong>在编译之前，把那个文件的全部内容，原样复制到这一行的位置</strong>。</p><p>非常简单粗暴(这被认为是一个缺陷，在C++26中有了替代品，开始使用<code spellcheck="false">import</code>而不是整个，做到了按需复制，但不是本教程内容了)。</p><p>它不是“导入”“加载”之类的高级操作，就是复制粘贴。你写 <code spellcheck="false">#include &lt;stdio.h&gt;</code>，预处理器就真的把 stdio.h 的内容整个抄到你文件开头，抄完再交给编译器。</p><p>基础语法如下：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;库名&gt;</span>		<span class="hljs-comment">// 包含预定义路径里的库(通常只能指向语言自带的库)</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;文件名&quot;</span>	<span class="hljs-comment">// 包含当前项目下的某个库，如果没有就去包含预定义路径里的库</span></span></code></pre><p>调用库文件一般写在文件最上面。</p><p>几个案例：</p><pre><code class="language-text-x-csrc hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span>		<span class="hljs-comment">// C 的输入输出库</span></span></code></pre><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span>		<span class="hljs-comment">// C++ 的输入输出库</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;mylib.h&quot;</span>		<span class="hljs-comment">// 自己写的头文件</span></span></code></pre><p>我们可以正式解读我们的标准库了。</p><p><code spellcheck="false">stdio</code>其实是<code spellcheck="false">std</code>和<code spellcheck="false">io</code>，前者表示标准的意思，后者表示输入输出的意思，所以实际上你调用的是一个<strong>标准输入输出库</strong>，有时我们也会称其为<strong>标准IO库</strong></p><p><code spellcheck="false">iostream</code>的意思也很明显了，同样是拆开变成<code spellcheck="false">io</code>和<code spellcheck="false">stream</code>，后者表示<strong>流</strong>的意思，这是C++拓展出来的一个概念，一个做法，让输入输出像流一样输入或输出数据，但事实上，<code spellcheck="false">stream</code>也是一个库，他有非常多机制，为<code spellcheck="false">io</code>做了更多辅助。</p><p>而<code spellcheck="false">iostream</code>其实是包含了<code spellcheck="false">stdio.h</code>的，是在其上拓展的，所以你使用<code spellcheck="false">iostream</code>库，同样可以使用<code spellcheck="false">scanf</code>和<code spellcheck="false">printf</code>，但如果你在C++里只调用了<code spellcheck="false">stdio.h</code>，那你就不能使用<code spellcheck="false">std::cin</code>和<code spellcheck="false">std::cout</code></p><p>不过在C++26中，同样开始认为流不是一个很好的作品，使用了其他的拓展库，但这同样不是本教程的内容了。</p><p>一般来说，<code spellcheck="false">.h</code>文件是C语言的标准库，反之没有<code spellcheck="false">.h</code>一般是C++才有的库。</p><p>如果自己的库在<code spellcheck="false">main.c</code>这一目录下的某个目录里，你只需要写他的<strong>相对路径</strong>即可：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-punctuation">-</span><span class="hljs-string">|</span>
+ <span class="hljs-string">|-main.c</span>
+ <span class="hljs-string">|-a.h</span>
+ <span class="hljs-string">|-newFolder</span>
+     <span class="hljs-string">|-b.h</span></code></pre><p>比如你想包含<code spellcheck="false">b.h</code>，你只需要写<code spellcheck="false">#include"newFolder/b.h"</code>即可</p><h3>语法详解<a id="语法详解" class="toc-anchor" name="语法详解" href="#语法详解">#</a></h3><h4># 号<a id="号" class="toc-anchor" name="号" href="#号">#</a></h4><p><code spellcheck="false">#</code> 开头的这一行编译器不会读取到，而是<strong>预处理器</strong>在编译前会进行处理后再给予编译器。</p><p>预处理器在编译之前把文件整个扫一遍，遇到 <code spellcheck="false">#include</code> 就复制内容，遇到别的 <code spellcheck="false">#</code> 指令就按对应规则处理。</p><h4>尖括号和双引号<a id="尖括号和双引号" class="toc-anchor" name="尖括号和双引号" href="#尖括号和双引号">#</a></h4><p>先写一个头文件 <code spellcheck="false">mylib.h</code>，就放在 <code spellcheck="false">main.c</code> 同级目录下(部分IDE可能有<code spellcheck="false">头文件</code>，放入<code spellcheck="false">头文件</code>也可以)：</p><pre><code class="language-text-x-csrc hljs"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>{
+	<span class="hljs-keyword">return</span> a + b;
+}</code></pre><p>然后用尖括号包含它：</p><pre><code class="language-text-x-csrc hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;mylib.h&gt;</span></span>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d&quot;</span>, <span class="hljs-built_in">add</span>(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>));
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>编译，报错：</p><pre><code class="language-text-x-trilium-auto hljs">main.c:2:10: fatal <span class="hljs-keyword">error</span>: mylib.<span class="hljs-keyword">h</span>: <span class="hljs-keyword">No</span> such <span class="hljs-keyword">file</span> or directory
+    2 | #<span class="hljs-keyword">include</span> &lt;mylib.<span class="hljs-keyword">h</span>&gt;
+      |          ^~~~~~~~~
+compilation terminated.</code></pre><p>前面是文件名、行号、列号，<code spellcheck="false">2:10</code> 就是第 2 行第 10 列，也就是尖括号里那个位置。</p><p><code spellcheck="false">fatal error</code> 是最严重的一档报错，编译器会直接暂停，后续问题编译器也不会再检查。</p><p>换成双引号即可。</p><h4>头文件里放的是什么<a id="头文件里放的是什么" class="toc-anchor" name="头文件里放的是什么" href="#头文件里放的是什么">#</a></h4><p>这里有个问题：<code spellcheck="false">#include &lt;stdio.h&gt;</code> 复制几千行进来，那 <code spellcheck="false">printf</code> 的定义也一起复制进来了？</p><p>其实没有。<code spellcheck="false">stdio.h</code> 里只有<strong>声明</strong></p><p>而我们写的 <code spellcheck="false">mylib.h</code> 里是<strong>定义</strong>，完整的函数体。</p><p>这也解释了自己写的头文件为什么不能包含两次。把 main.c 改成：</p><pre><code class="language-text-x-csrc hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span>		<span class="hljs-comment">// 第 1 行</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;mylib.h&quot;</span>		<span class="hljs-comment">// 第 2 行</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;mylib.h&quot;</span>		<span class="hljs-comment">// 第 3 行</span></span></code></pre><p>报错：</p><pre><code class="language-text-x-trilium-auto hljs">In <span class="hljs-keyword">file</span> included <span class="hljs-keyword">from</span> main.c:<span class="hljs-number">3</span>:
+mylib.h:<span class="hljs-number">1</span>:<span class="hljs-number">5</span>: error: redefinition of <span class="hljs-string">&#x27;add&#x27;</span>
+    <span class="hljs-number">1</span> | <span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">add</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> a, <span class="hljs-built_in">int</span> b</span>)</span>{
+      |     ^~~
+In <span class="hljs-keyword">file</span> included <span class="hljs-keyword">from</span> main.c:<span class="hljs-number">2</span>:
+mylib.h:<span class="hljs-number">1</span>:<span class="hljs-number">5</span>: note: previous definition of <span class="hljs-string">&#x27;add&#x27;</span> <span class="hljs-keyword">with</span> type <span class="hljs-string">&#x27;int(int,  int)&#x27;</span>
+    <span class="hljs-number">1</span> | <span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">add</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> a, <span class="hljs-built_in">int</span> b</span>)</span>{
+      |     ^~~</code></pre><p><code spellcheck="false">redefinition</code> 就是重复定义。复制粘贴两次，同一个 <code spellcheck="false">add</code> 就有了两份完整定义。</p><p>下面那个 <code spellcheck="false">note</code> 是提醒你另一个定义在哪里。</p><p>为了防止这个问题，我们可以将声明和实现区分开：<strong>头文件里只放声明，实现放到 .c / .cpp 里</strong></p><h5>分开声明与实现<a id="分开声明与实现" class="toc-anchor" name="分开声明与实现" href="#分开声明与实现">#</a></h5><p>头文件里只剩一行声明：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>;		<span class="hljs-comment">// 只有分号，没有函数体</span></code></pre><p>实现挪到 <code spellcheck="false">mylib.c</code> 里：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;mylib.h&quot;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>{
+	<span class="hljs-keyword">return</span> a + b;
+}</code></pre><p><code spellcheck="false">mylib.c</code> 自己也要包含这个头文件。</p><p><strong>注意声明和定义的参数和返回值要一致</strong></p><p><code spellcheck="false">main.c</code> 里照常调用：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;mylib.h&quot;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, <span class="hljs-built_in">add</span>(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>));
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d&quot;</span>, <span class="hljs-built_in">add</span>(<span class="hljs-number">10</span>, <span class="hljs-number">20</span>));
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>编译的时候，要把两个 <code spellcheck="false">.c</code> 一起交给编译器：</p><pre><code class="language-text-x-trilium-auto hljs">gcc <span class="hljs-selector-tag">main</span><span class="hljs-selector-class">.c</span> mylib<span class="hljs-selector-class">.c</span> -o <span class="hljs-selector-tag">main</span>.exe</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">3
+30</code></pre><p>后面跟了几个文件，<code spellcheck="false">gcc</code> 就编译几个文件。少写一个会怎样？把 <code spellcheck="false">mylib.c</code> 去掉再编一次：</p><pre><code class="language-text-x-trilium-auto hljs">main.<span class="hljs-keyword">c</span>:(.text<span class="hljs-number">+0</span><span class="hljs-keyword">x</span><span class="hljs-number">18</span>): undefined reference <span class="hljs-keyword">to</span> `<span class="hljs-keyword">add</span>&#x27;
+main.<span class="hljs-keyword">c</span>:(.text<span class="hljs-number">+0</span><span class="hljs-keyword">x</span><span class="hljs-number">38</span>): undefined reference <span class="hljs-keyword">to</span> `<span class="hljs-keyword">add</span>&#x27;
+collect<span class="hljs-number">2</span>.exe: error: ld <span class="hljs-keyword">returned</span> <span class="hljs-number">1</span> exit status</code></pre><p>这次不是编译错误，是<strong>链接错误</strong>。前面的语法检查全都过了。</p><p>编译器看到声明，就相信 <code spellcheck="false">add</code> 确实存在。</p><p>等到最后一步，<strong>链接器</strong>要把每个调用的地方接到函数上，翻遍所有目标文件也没找到 <code spellcheck="false">add</code> 的实现，只好报 <code spellcheck="false">undefined reference</code>(未定义的引用)。</p><p>实际项目里就是成对的：<code spellcheck="false">xxx.h</code> 放声明，<code spellcheck="false">xxx.c</code> 放实现，别人要用你的库，只包含 <code spellcheck="false">.h</code> 就够了。</p><p>这样还有一个好处，如果你需要看一个库具体有哪些函数，用法是什么，并不关心具体定义，只有声明就会非常方便。</p><h2>命名空间<a id="命名空间" class="toc-anchor" name="命名空间" href="#命名空间">#</a></h2><p>我们写 C++ 的时候，<code spellcheck="false">cout</code> 前面永远挂着一个 <code spellcheck="false">std::</code>。这个 <code spellcheck="false">std</code> 是什么？</p><p>它是英文 standard 的缩写。C++ 把标准库里所有的名字全装进了 <code spellcheck="false">std</code> 这个“命名空间”里，所以用的时候要写全名。</p><p>命名空间主要用于区分不同的库，如果你开始进行编写大型项目，就会有很多重复名字的类或函数，这会非常麻烦，所以有了命名空间，用于区分来源</p><p>基础语法如下：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-keyword">namespace</span> 名字 {
+	内容;		<span class="hljs-comment">// 变量、函数、类都能放，你也可以嵌套命名空间</span>
+}
+
+名字::内容		<span class="hljs-comment">// 访问里面的东西</span></code></pre><p>几个案例：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-keyword">namespace</span> <span class="hljs-symbol">A</span> {
+	<span class="hljs-built_in">int</span> value = <span class="hljs-number">1</span>;
+}
+
+<span class="hljs-keyword">namespace</span> <span class="hljs-symbol">game</span> {
+	<span class="hljs-keyword">class</span> <span class="hljs-symbol">Point</span> {		<span class="hljs-comment">// 命名空间里也能放类</span>
+	<span class="hljs-keyword">public</span>:
+		<span class="hljs-built_in">int</span> x;
+		<span class="hljs-built_in">int</span> y;
+	};
+}</code></pre><p>用的时候写 <code spellcheck="false">A::value</code>、<code spellcheck="false">game::Point</code>。</p><p>案例：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">namespace</span> A {
+	<span class="hljs-type">int</span> value = <span class="hljs-number">1</span>;
+}
+
+<span class="hljs-keyword">namespace</span> B {
+	<span class="hljs-type">int</span> value = <span class="hljs-number">2</span>;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	std::cout &lt;&lt; A::value &lt;&lt; <span class="hljs-string">&quot;\n&quot;</span>;
+	std::cout &lt;&lt; B::value;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">1
+2</code></pre><p>有时，我们能熟练的知道我们项目所有库都有哪些同名冲突，我们可以使用<code spellcheck="false">using namespace xxx;</code>进行默认使用某命名空间：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-comment">//using namespace xxx; // 这个其实同样可以使用遮蔽特性，会先搜索xxx有没有，如果没有就搜索外层的std，如果有多层以此类推</span>
+	<span class="hljs-type">int</span> a;
+	cin &gt;&gt; a;
+	cout &lt;&lt; a;
+}</code></pre><p>不过如果掌握不够熟练，是不建议使用此语法的。</p><h3>语法详解<a id="语法详解-1" class="toc-anchor" name="语法详解-1" href="#语法详解-1">#</a></h3><h4>namespace<a id="namespace" class="toc-anchor" name="namespace" href="#namespace">#</a></h4><p>定义命名空间的关键字。</p><h4>:: 作用域解析运算符<a id="作用域解析运算符" class="toc-anchor" name="作用域解析运算符" href="#作用域解析运算符">#</a></h4><p><code spellcheck="false">A::value</code> 读作“A 里的 value”。</p><p>如果 value 明明在 A 里，你直接写 <code spellcheck="false">std::cout &lt;&lt; value;</code>，会得到：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-keyword">error: </span>&#x27;value&#x27; was not declared in this scope; did you mean &#x27;A::value&#x27;?</code></pre><p>GCC 编译器的话会猜测你的意图“你是不是想写 A::value”然后报错给你，但是不会帮你修复bug。</p><h4>using namespace<a id="using-namespace" class="toc-anchor" name="using-namespace" href="#using-namespace">#</a></h4><p>案例：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	cout &lt;&lt; <span class="hljs-string">&quot;hello&quot;</span> &lt;&lt; <span class="hljs-string">&quot;\n&quot;</span>;
+	cout &lt;&lt; <span class="hljs-number">123</span>;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-attribute">hello</span>
+<span class="hljs-number">123</span></code></pre><aside class="admonition tip"><p>写习题、写小型项目的时候 <code spellcheck="false">using namespace std;</code> 完全可以用。但别在头文件里写，头文件会被别人包含后导致代码逻辑混乱。</p></aside><h4>全局作用域<a id="全局作用域" class="toc-anchor" name="全局作用域" href="#全局作用域">#</a></h4><p>如果全局变量也有个 <code spellcheck="false">value</code> 呢？</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-type">int</span> value = <span class="hljs-number">100</span>;		<span class="hljs-comment">// 全局</span>
+
+<span class="hljs-keyword">namespace</span> A {
+	<span class="hljs-type">int</span> value = <span class="hljs-number">1</span>;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	std::cout &lt;&lt; value &lt;&lt; <span class="hljs-string">&quot;\n&quot;</span>;		<span class="hljs-comment">// 全局的 100</span>
+	std::cout &lt;&lt; A::value &lt;&lt; <span class="hljs-string">&quot;\n&quot;</span>;	<span class="hljs-comment">// A 里的 1</span>
+	std::cout &lt;&lt; ::value;				<span class="hljs-comment">// :: 前面空着，表示全局</span>
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">100
+1
+100</code></pre><p><strong>命名空间是可以重复的，只要内容不重复不会触发重定义即可！</strong></p><h2>小结<a id="小结" class="toc-anchor" name="小结" href="#小结">#</a></h2><p><code spellcheck="false">#include</code>的本质就是复制粘贴。</p><p>下一节：<a class="reference-link type-text" href="7.2%20%E5%AE%8F%E5%AE%9A%E4%B9%89.html"><span><span class="tn-icon bx bx-note"></span>7.2 宏定义</span></a></p><h2>习题<a id="习题" class="toc-anchor" name="习题" href="#习题">#</a></h2><h3>1. 猜输出<a id="1-猜输出" class="toc-anchor" name="1-猜输出" href="#1-猜输出">#</a></h3><p>不运行代码，猜猜下面程序输出什么，再运行验证：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-type">int</span> value = <span class="hljs-number">100</span>;
+
+<span class="hljs-keyword">namespace</span> A {
+	<span class="hljs-type">int</span> value = <span class="hljs-number">1</span>;
+	<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">get</span><span class="hljs-params">()</span></span>{
+		<span class="hljs-keyword">return</span> value;
+	}
+}
+
+<span class="hljs-keyword">namespace</span> B {
+	<span class="hljs-type">int</span> value = <span class="hljs-number">2</span>;
+	<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">get</span><span class="hljs-params">()</span></span>{
+		<span class="hljs-keyword">return</span> value * <span class="hljs-number">10</span>;
+	}
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	std::cout &lt;&lt; A::<span class="hljs-built_in">get</span>() &lt;&lt; <span class="hljs-string">&quot;\n&quot;</span>;
+	std::cout &lt;&lt; B::<span class="hljs-built_in">get</span>() &lt;&lt; <span class="hljs-string">&quot;\n&quot;</span>;
+	std::cout &lt;&lt; value;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>本题推荐最大时长：3分钟</p><details class="trilium-collapsible"><summary>答案</summary><p>输出三行：<code spellcheck="false">1</code>、<code spellcheck="false">20</code>、<code spellcheck="false">100</code>。<code spellcheck="false">A::get()</code> 里直接写的 <code spellcheck="false">value</code> 指的是 A 自己的那个（函数本身就在 A 里，不用加前缀），B 同理；最后一行 main 里裸写 <code spellcheck="false">value</code>，指的是全局的 100。</p></details><h3>2. 自己的库<a id="2-自己的库" class="toc-anchor" name="2-自己的库" href="#2-自己的库">#</a></h3><p>定义一个命名空间 <code spellcheck="false">mymath</code>，里面放两个函数：<code spellcheck="false">add</code>（两数相加）、<code spellcheck="false">mul</code>（两数相乘），都接收两个 <code spellcheck="false">int</code>、返回 <code spellcheck="false">int</code>。读入两个整数，先用 <code spellcheck="false">mymath::add</code> 输出它们的和，再用 <code spellcheck="false">mymath::mul</code> 输出它们的积（两个整数，用空格隔开）。</p><p>输入的两个数为整数，且&nbsp;<span class="math-tex">\(-1000 \le a, b \le 1000\)</span>。</p><p>本题推荐最大时长：8分钟</p><p>题目输入案例：<code spellcheck="false">3 4</code></p><p>输出结果案例：<code spellcheck="false">7 12</code></p><details class="trilium-collapsible"><summary>答案</summary><h4>C++<a id="c" class="toc-anchor" name="c" href="#c">#</a></h4><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">namespace</span> mymath {
+	<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>{
+		<span class="hljs-keyword">return</span> a + b;
+	}
+	<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">mul</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>{
+		<span class="hljs-keyword">return</span> a * b;
+	}
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> a, b;
+	std::cin &gt;&gt; a &gt;&gt; b;
+	std::cout &lt;&lt; mymath::<span class="hljs-built_in">add</span>(a, b) &lt;&lt; <span class="hljs-string">&quot; &quot;</span>;
+	std::cout &lt;&lt; mymath::<span class="hljs-built_in">mul</span>(a, b);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre></details>
                 
                 
             </div>
@@ -2658,10 +2797,88 @@
                         
 
 <li>
+    <a href="#创建一个库">
+        <span>创建一个库</span>
+    </a>
+
+    
+</li>
+
+                    
+                        
+
+<li>
     <a href="#库的基本语法">
         <span>库的基本语法</span>
     </a>
 
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#语法详解">
+        <span>语法详解</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#号">
+        <span># 号</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#尖括号和双引号">
+        <span>尖括号和双引号</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#头文件里放的是什么">
+        <span>头文件里放的是什么</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#分开声明与实现">
+        <span>分开声明与实现</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
     
 </li>
 
@@ -2673,6 +2890,132 @@
         <span>命名空间</span>
     </a>
 
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#语法详解-1">
+        <span>语法详解</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#namespace">
+        <span>namespace</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#作用域解析运算符">
+        <span>:: 作用域解析运算符</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#using-namespace">
+        <span>using namespace</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#全局作用域">
+        <span>全局作用域</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+                    
+                        
+
+<li>
+    <a href="#小结">
+        <span>小结</span>
+    </a>
+
+    
+</li>
+
+                    
+                        
+
+<li>
+    <a href="#习题">
+        <span>习题</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#1-猜输出">
+        <span>1. 猜输出</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#2-自己的库">
+        <span>2. 自己的库</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#c">
+        <span>C++</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
     
 </li>
 
