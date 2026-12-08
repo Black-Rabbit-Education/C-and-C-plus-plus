@@ -2628,7 +2628,186 @@
                     <h1 id="title">7.2 宏定义</h1>
                 
                     
-                    <h2>基本语法<a id="基本语法" class="toc-anchor" name="基本语法" href="#基本语法">#</a></h2><h2>宏运算符<a id="宏运算符" class="toc-anchor" name="宏运算符" href="#宏运算符">#</a></h2>
+                    <p>我们这一节要学的宏，可以理解为给一段代码别名，但本质是编译时会将你的名字直接替换为原代码，所以宏对程序本质上没有造成任何修改，只是为了代码可读性。</p><h2>基本语法<a id="基本语法" class="toc-anchor" name="基本语法" href="#基本语法">#</a></h2><p>基础语法如下：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">define</span> 名字 内容			<span class="hljs-comment">// 不带参数</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> 名字(参数列表) 内容	<span class="hljs-comment">// 带参数</span></span></code></pre><p>几个案例：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">define</span> N 5								<span class="hljs-comment">// 用 N 代表 5</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> PI 3.14159							<span class="hljs-comment">// 用 PI 代表圆周率</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> MAX(a, b) ((a) &gt; (b) ? (a) : (b))	<span class="hljs-comment">// 带参数的宏，求两个数的较大值</span></span></code></pre><p>使用案例：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> N 5			<span class="hljs-comment">// 把 N 定义成 5</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> a[N];			<span class="hljs-comment">// 预处理后变成 int a[5];</span>
+	<span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; N; i++){
+		a[i] = i * i;
+	}
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d %d\n&quot;</span>, a[<span class="hljs-number">0</span>], a[<span class="hljs-number">4</span>]);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-symbol">0 </span><span class="hljs-number">16</span></code></pre><p>这里 <code spellcheck="false">N</code> 用在两个地方：数组大小 <code spellcheck="false">int a[N]</code>，还有循环条件 <code spellcheck="false">i &lt; N</code>，两处都会在预处理时被替换成 5。</p><p>如果你用gcc编译，可以使用命令 <code spellcheck="false">gcc -E</code> 只做预处理，不编译，看看代码预处理后的样子。把上面那段去掉 <code spellcheck="false">#include</code> 和输出，只留骨架（<code spellcheck="false">#include</code> 留着的话，<code spellcheck="false">-E</code> 会把整个 stdio.h 抄出来，不方便你找替换后的代码）：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">define</span> N 5</span>
+<span class="hljs-built_in">int</span> a[N];
+<span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">main</span>()</span>{
+	<span class="hljs-keyword">for</span>(<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; N; i++) a[i] = i * i;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>然后：</p><pre><code class="language-text-x-trilium-auto hljs">gcc -E -<span class="hljs-selector-tag">P</span> <span class="hljs-selector-tag">main</span><span class="hljs-selector-class">.c</span></code></pre><p>输出：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-built_in">int</span> a[<span class="hljs-number">5</span>];
+<span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">main</span>()</span>{
+ <span class="hljs-keyword">for</span>(<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">5</span>; i++) a[i] = i * i;
+ <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><aside class="admonition note"><p><code spellcheck="false">-E</code> 是只做预处理，<code spellcheck="false">-P</code> 是去掉行号标记。不加 <code spellcheck="false">-P</code> 的话，输出里会插一堆 <code spellcheck="false"># 1 "main.c"</code> 之类的行。</p></aside><h3>语法详解<a id="语法详解" class="toc-anchor" name="语法详解" href="#语法详解">#</a></h3><h4>#define<a id="define" class="toc-anchor" name="define" href="#define">#</a></h4><p>和 <code spellcheck="false">#include</code> 一样是预处理指令，位置放在用到它的代码前面，一般就写在文件最顶上。</p><h4>名字<a id="名字" class="toc-anchor" name="名字" href="#名字">#</a></h4><p>习惯全大写，<code spellcheck="false">N</code>、<code spellcheck="false">PI</code>、<code spellcheck="false">MAX_SIZE</code> 这样。这不是硬性规定，但你写个小写的 <code spellcheck="false">max</code>，很容易和变量名、函数名撞车，别人读代码也分不清哪个是宏。</p><h4>内容后面不要加分号<a id="内容后面不要加分号" class="toc-anchor" name="内容后面不要加分号" href="#内容后面不要加分号">#</a></h4><p><code spellcheck="false">#define</code> 是预处理指令，不是语句，行尾<strong>没有分号</strong>。</p><p>手滑加上会怎样？把上面的 <code spellcheck="false">N</code> 改成 <code spellcheck="false">10;</code>：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> N 10;</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> a[N];
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d&quot;</span>, a[<span class="hljs-number">0</span>]);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>编译：</p><pre><code class="language-text-x-trilium-auto hljs">main.c: <span class="hljs-keyword">In</span> <span class="hljs-keyword">function</span> <span class="hljs-string">&#x27;main&#x27;</span>:
+main.c:<span class="hljs-number">3</span>:<span class="hljs-number">13</span>: error: expected <span class="hljs-string">&#x27;]&#x27;</span> before <span class="hljs-string">&#x27;;&#x27;</span> token
+    <span class="hljs-number">3</span> <span class="hljs-operator">|</span> #<span class="hljs-keyword">define</span> N <span class="hljs-number">10</span>;
+      <span class="hljs-operator">|</span>             <span class="hljs-operator">^</span>
+main.c:<span class="hljs-number">6</span>:<span class="hljs-number">15</span>: note: <span class="hljs-keyword">in</span> expansion <span class="hljs-keyword">of</span> macro <span class="hljs-string">&#x27;N&#x27;</span>
+    <span class="hljs-number">6</span> <span class="hljs-operator">|</span>         <span class="hljs-type">int</span> a[N];
+      <span class="hljs-operator">|</span>               <span class="hljs-operator">^</span>
+main.c:<span class="hljs-number">7</span>:<span class="hljs-number">22</span>: error: <span class="hljs-string">&#x27;a&#x27;</span> undeclared (<span class="hljs-keyword">first</span> use <span class="hljs-keyword">in</span> this <span class="hljs-keyword">function</span>)
+    <span class="hljs-number">7</span> <span class="hljs-operator">|</span>         printf(&quot;%d&quot;, a[<span class="hljs-number">0</span>]);
+      <span class="hljs-operator">|</span>                      <span class="hljs-operator">^</span>
+main.c:<span class="hljs-number">7</span>:<span class="hljs-number">22</span>: note: <span class="hljs-keyword">each</span> undeclared identifier <span class="hljs-keyword">is</span> reported <span class="hljs-keyword">only</span> once <span class="hljs-keyword">for</span> <span class="hljs-keyword">each</span> <span class="hljs-keyword">function</span> it appears <span class="hljs-keyword">in</span></code></pre><p>注意报错的位置：<code spellcheck="false">main.c:3:13</code> 指的是宏定义那一行，不是出错的那一行。 GCC 报错显示位置在宏定义上，同时跟随一个报错：in expansion of macro 'N'”。</p><p>为什么会错？<code spellcheck="false">int a[N];</code> 被换成了 <code spellcheck="false">int a[10;];</code>，方括号里凭空多出一个分号。</p><p>后面那两条 <code spellcheck="false">'a' undeclared</code> 是连带伤害：数组 <code spellcheck="false">a</code> 没能成功定义，后面用 <code spellcheck="false">a[0]</code> 自然就找不到了。</p><aside class="admonition tip"><p>以后看到 <code spellcheck="false">in expansion of macro</code>，就知道别盯着报错那一行看，去宏定义里找。</p></aside><h4>它只是替换，并非变量<a id="它只是替换-并非变量" class="toc-anchor" name="它只是替换-并非变量" href="#它只是替换-并非变量">#</a></h4><p>第一次见 <code spellcheck="false">#define N 5</code>，很容易以为 <code spellcheck="false">N</code> 是个“常量变量”。</p><p>第一，字符串里的名字不会被换：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> N 10</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;N = %d\n&quot;</span>, N);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>输出：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-attribute">N</span> <span class="hljs-operator">=</span> <span class="hljs-number">10</span></code></pre><p>双引号里那个 <code spellcheck="false">N</code> 是文本；后面的 <code spellcheck="false">N</code> 才被换成 10。</p><p>第二，它没有地址：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">define</span> N 10</span>
+
+<span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">main</span>()</span>{
+	<span class="hljs-built_in">int</span> *p = &amp;N;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>报错：</p><pre><code class="language-text-x-trilium-auto hljs">main.c: In function <span class="hljs-string">&#x27;main&#x27;</span>:
+main.c:<span class="hljs-number">4</span>:<span class="hljs-number">18</span>: error: lvalue <span class="hljs-keyword">required</span> <span class="hljs-keyword">as</span> unary <span class="hljs-string">&#x27;&amp;&#x27;</span> operand
+    <span class="hljs-number">4</span> |         <span class="hljs-built_in">int</span> *p = &amp;N;
+      |                  ^</code></pre><p><code spellcheck="false">&amp;N</code> 展开后是 <code spellcheck="false">&amp;10</code>，你没法取一个字面量的地址。</p><aside class="admonition tip"><p>4.5 讲 <code spellcheck="false">const</code> 时说过，<code spellcheck="false">const int n = 5;</code> 是一个常量，有类型、有地址，只是不能改。要“常量”的话 <code spellcheck="false">const</code> 其实更好；宏真正的用处不在定义常量，而在带参数、字符串化这些地方。</p></aside><p><code spellcheck="false">#undef N</code> 能撤销一个宏，撤销之后再用 <code spellcheck="false">N</code> 就等于没定义过：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> N 10</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, N);
+	<span class="hljs-meta">#<span class="hljs-keyword">undef</span> N</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, N);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>编译会报 <code spellcheck="false">error: 'N' undeclared (first use in this function)</code>。</p><p>这个使用的很少，了解即可</p><h4>编译器自带的宏<a id="编译器自带的宏" class="toc-anchor" name="编译器自带的宏" href="#编译器自带的宏">#</a></h4><p>还有一类宏是编译器自带的。比如 <code spellcheck="false">__LINE__</code> 是当前行号，<code spellcheck="false">__FILE__</code> 是当前文件名，<code spellcheck="false">__DATE__</code> 是编译当天的日期：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, __LINE__);
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%s\n&quot;</span>, __FILE__);
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%s\n&quot;</span>, __DATE__);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-attribute">4</span>
+<span class="hljs-attribute">main</span>.c
+<span class="hljs-attribute">Nov</span> <span class="hljs-number">24</span> <span class="hljs-number">2026</span></code></pre><p>三个 <code spellcheck="false">printf</code> 分别在第 4、5、6 行，所以第一个输出是 4。</p><h3>带参数的宏<a id="带参数的宏" class="toc-anchor" name="带参数的宏" href="#带参数的宏">#</a></h3><p>宏可以带参数，写法和函数长得几乎一样：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">define</span> 名字(参数1, 参数2) 内容</span></code></pre><p>但它<strong>不是函数</strong>。函数调用是真的跳过去执行一遍；宏只是把参数那串文本塞进内容里，再把整段替换过去</p><p>看个例子：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> SQUARE(x) x*x</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, <span class="hljs-built_in">SQUARE</span>(<span class="hljs-number">1</span> + <span class="hljs-number">2</span>));
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>你大概会觉得输出 9。实际是：</p><pre><code class="language-text-x-trilium-auto hljs">5</code></pre><p>因为替换是纯文本的：<code spellcheck="false">SQUARE(1 + 2)</code> 把 <code spellcheck="false">x</code> 换成 <code spellcheck="false">1 + 2</code>，得到</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-symbol">1 </span>+ <span class="hljs-number">2</span> * <span class="hljs-number">1</span> + <span class="hljs-number">2</span></code></pre><p>先乘后加，等于 5。</p><p>修法是参数和整体都用括号包住：</p><pre><code class="language-text-x-c-src hljs">#<span class="hljs-keyword">define</span> SQUARE(<span class="hljs-keyword">x</span>) ((<span class="hljs-keyword">x</span>) * (<span class="hljs-keyword">x</span>))</code></pre><p>此时再运行就是 9 了。</p><p>所以如果你需要跟各种运算法则混合使用，或许你需要使用括号确保参数的运算优先级。</p><p>如果内容一行写不下，行尾加个反斜杠 <code spellcheck="false">\</code> 就能续到下一行：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-selector-id">#define</span> MAX(<span class="hljs-selector-tag">a</span>, <span class="hljs-selector-tag">b</span>) \
+	((<span class="hljs-selector-tag">a</span>) &gt; (<span class="hljs-selector-tag">b</span>) ? (<span class="hljs-selector-tag">a</span>) : (b))</code></pre><h4>关于替换规则<a id="关于替换规则" class="toc-anchor" name="关于替换规则" href="#关于替换规则">#</a></h4><p>函数调用时，实参只算一次，而宏不一样：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> MAX(a, b) ((a) &gt; (b) ? (a) : (b))</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">max</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>{
+	<span class="hljs-keyword">return</span> a &gt; b ? a : b;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> i = <span class="hljs-number">20</span>, j = <span class="hljs-number">10</span>;
+	<span class="hljs-type">int</span> m1 = <span class="hljs-built_in">MAX</span>(++i, j);
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;宏：m = %d, i = %d\n&quot;</span>, m1, i);
+
+	<span class="hljs-type">int</span> k = <span class="hljs-number">20</span>;
+	<span class="hljs-type">int</span> m2 = <span class="hljs-built_in">max</span>(++k, j);
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;函数：m = %d, k = %d\n&quot;</span>, m2, k);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-attr">宏：m </span>=<span class="hljs-string"> 22, i = 22
+函数：m = 21, k = 21</span></code></pre><p>宏那一行，<code spellcheck="false">++i</code> 在 <code spellcheck="false">((a) &gt; (b) ? (a) : (b))</code> 里出现了两次，于是替换后的代码：<code spellcheck="false">((++i) &gt; (j) ? (++i) : (j))</code></p><aside class="admonition warning"><p>所以一般别把 <code spellcheck="false">i++</code>、<code spellcheck="false">++i</code>、任何带副作用的表达式直接传给宏。</p><p>就算你有两次计算的需求，仍然不建议，因为这会导致代码可读性变差！</p></aside><h4>宏、函数、内联函数对比<a id="宏-函数-内联函数对比" class="toc-anchor" name="宏-函数-内联函数对比" href="#宏-函数-内联函数对比">#</a></h4><figure class="table"><table><tbody><tr><td>项目</td><td>宏</td><td>函数</td><td>内联函数</td></tr><tr><td>谁处理</td><td>预处理器（编译前）</td><td>编译器、链接器</td><td>编译器</td></tr><tr><td>类型检查</td><td>没有</td><td>有</td><td>有</td></tr><tr><td>调用开销</td><td>没有</td><td>有</td><td>一般没有</td></tr></tbody></table></figure><h3>可变参数的宏<a id="可变参数的宏" class="toc-anchor" name="可变参数的宏" href="#可变参数的宏">#</a></h3><p>5.4 讲过可变参数函数，宏也有对应写法，用 <code spellcheck="false">...</code> 表示后面还有一堆参数：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-selector-id">#define</span> <span class="hljs-built_in">PRINT</span>(...) <span class="hljs-built_in">printf</span>(__VA_ARGS__)</code></pre><p><code spellcheck="false">__VA_ARGS__</code> 就是一堆参数：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> PRINT(...) printf(__VA_ARGS__)</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">PRINT</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, <span class="hljs-number">42</span>);
+	<span class="hljs-built_in">PRINT</span>(<span class="hljs-string">&quot;%d %d\n&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>输出：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-number">42</span>
+<span class="hljs-symbol">1 </span><span class="hljs-number">2</span></code></pre><h2>宏运算符<a id="宏运算符" class="toc-anchor" name="宏运算符" href="#宏运算符">#</a></h2><p>宏体里还有两个专属运算符</p><p>基础语法如下：</p><pre><code class="language-text-x-c-src hljs">#x		<span class="hljs-comment">// 把参数 x 变成一个字符串</span>
+a##b	<span class="hljs-comment">// 把 a 和 b 粘在一起</span></code></pre><p>几个案例：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-selector-id">#define</span> <span class="hljs-built_in">SHOW</span>(<span class="hljs-attribute">x</span>) <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%s = %d\n&quot;</span>, #x, x)	// 打印变量名和它的值
+<span class="hljs-selector-id">#define</span> <span class="hljs-built_in">CAT</span>(<span class="hljs-selector-tag">a</span>, b) a#<span class="hljs-selector-id">#b</span>						<span class="hljs-comment">// 拼一个新名字出来</span></code></pre><h3>语法详解<a id="语法详解-1" class="toc-anchor" name="语法详解-1" href="#语法详解-1">#</a></h3><h4># 字符串化<a id="字符串化" class="toc-anchor" name="字符串化" href="#字符串化">#</a></h4><p>先看 SHOW：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> SHOW(x) printf(<span class="hljs-string">&quot;%s = %d\n&quot;</span>, #x, x)</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> a = <span class="hljs-number">3</span>;
+	<span class="hljs-built_in">SHOW</span>(a);
+	<span class="hljs-built_in">SHOW</span>(<span class="hljs-number">1</span> + <span class="hljs-number">2</span>);
+	<span class="hljs-built_in">SHOW</span>(a * <span class="hljs-number">10</span>);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>输出：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-attribute">a</span> = <span class="hljs-number">3</span>
+<span class="hljs-attribute">1</span> + <span class="hljs-number">2</span> = <span class="hljs-number">3</span>
+<span class="hljs-attribute">a</span> * <span class="hljs-number">10</span> = <span class="hljs-number">30</span></code></pre><p>注意第二行：<code spellcheck="false">SHOW(1 + 2)</code> 打印的是 <code spellcheck="false">1 + 2 = 3</code>，不是 <code spellcheck="false">3 = 3</code>。这和我们前面讲解的是一致的！</p><h4>## 记号粘接<a id="记号粘接" class="toc-anchor" name="记号粘接" href="#记号粘接">#</a></h4><p>再看 CAT：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> CAT(a, b) a##b</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">CAT</span><span class="hljs-params">(var, <span class="hljs-number">1</span>)</span> </span>= <span class="hljs-number">10</span>;
+	<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">CAT</span><span class="hljs-params">(var, <span class="hljs-number">2</span>)</span> </span>= <span class="hljs-number">20</span>;
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d %d\n&quot;</span>, var1, var2);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>输出：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-symbol">10 </span><span class="hljs-number">20</span></code></pre><p><code spellcheck="false">CAT(var, 1)</code> 把 <code spellcheck="false">var</code> 和 <code spellcheck="false">1</code> 粘成一个完整的名字 <code spellcheck="false">var1</code>。</p><h4>两个符号的限制<a id="两个符号的限制" class="toc-anchor" name="两个符号的限制" href="#两个符号的限制">#</a></h4><p><code spellcheck="false">#</code> 后面必须紧跟宏的参数名，<code spellcheck="false">##</code> 不能出现在宏体的最前面或者最后面：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> BAD <span class="hljs-string">&quot;hello&quot;</span> #x</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%s\n&quot;</span>, BAD);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>报错：</p><pre><code class="language-text-x-trilium-auto hljs">main.c<span class="hljs-punctuation">:</span><span class="hljs-number">3</span><span class="hljs-punctuation">:</span><span class="hljs-number">21</span><span class="hljs-punctuation">:</span> error<span class="hljs-punctuation">:</span> stray &#x27;#&#x27; in program
+    <span class="hljs-number">3</span> <span class="hljs-string">| #define BAD &quot;</span>hello<span class="hljs-string">&quot; #x</span>
+      <span class="hljs-string">|                     ^</span>
+main.c<span class="hljs-punctuation">:</span><span class="hljs-number">6</span><span class="hljs-punctuation">:</span><span class="hljs-number">24</span><span class="hljs-punctuation">:</span> note<span class="hljs-punctuation">:</span> in expansion of macro &#x27;BAD&#x27;
+    <span class="hljs-number">6</span> <span class="hljs-string">|         printf(&quot;</span>%s\n<span class="hljs-string">&quot;, BAD);</span>
+      <span class="hljs-string">|                        ^~~</span></code></pre><p><code spellcheck="false">stray</code> 是“游离的、放错地方的”的意思。</p><p>再试 <code spellcheck="false">##</code> 写在开头：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">define</span> BAD ## x</span>
+
+<span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">main</span>()</span>{
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>报错：</p><pre><code class="language-text-x-trilium-auto hljs">main.<span class="hljs-symbol">c:</span><span class="hljs-number">1</span>:<span class="hljs-number">9</span>: <span class="hljs-symbol">error:</span> <span class="hljs-string">&#x27;##&#x27;</span> cannot appear at either <span class="hljs-keyword">end</span> <span class="hljs-keyword">of</span> a <span class="hljs-function"><span class="hljs-keyword">macro</span> <span class="hljs-title">expansion</span></span>
+    <span class="hljs-number">1</span> | <span class="hljs-comment">#define BAD ## x</span>
+      |         ^~~</code></pre><p>粘接需要左右各有一个东西。</p><h2>小结<a id="小结" class="toc-anchor" name="小结" href="#小结">#</a></h2><p>宏可以理解为一个增强版的全文替换，如果用的好可以让代码可读性增强一个档次。</p><p>不过就算没有宏，仍然可以实现你想要的功能，宏对项目的需求实现其实并没有帮助。</p><p>下一节：<a class="reference-link type-text" href="7.3%20%E6%9D%A1%E4%BB%B6%E7%BC%96%E8%AF%91.html"><span><span class="tn-icon bx bx-note"></span>7.3 条件编译</span></a></p><h2>习题<a id="习题" class="toc-anchor" name="习题" href="#习题">#</a></h2><h3>1. 猜输出<a id="1-猜输出" class="toc-anchor" name="1-猜输出" href="#1-猜输出">#</a></h3><p>不运行代码，猜猜下面程序输出什么，再运行验证：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> MUL(a, b) a * b</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, <span class="hljs-built_in">MUL</span>(<span class="hljs-number">2</span> + <span class="hljs-number">3</span>, <span class="hljs-number">4</span>));
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>本题推荐最大时长：2分钟</p><details class="trilium-collapsible"><summary>答案</summary><p>输出 <code spellcheck="false">14</code>。<code spellcheck="false">MUL(2 + 3, 4)</code> 展开是 <code spellcheck="false">2 + 3 * 4</code>，得 14，并非 20。</p></details><h3>2. 三个数的最大值<a id="2-三个数的最大值" class="toc-anchor" name="2-三个数的最大值" href="#2-三个数的最大值">#</a></h3><p>先定义一个求两个数较大值的宏 <code spellcheck="false">MAX(a, b)</code>，再用它定义一个求三个数最大值的宏 <code spellcheck="false">MAX3(a, b, c)</code>。读入三个整数，输出其中最大的那个。</p><p>输入的三个数为整数，且&nbsp;<span class="math-tex">\(-1000 \le a, b, c \le 1000\)</span>。</p><p>本题推荐最大时长：6分钟</p><p>题目输入案例：<code spellcheck="false">3 9 5</code></p><p>输出结果案例：<code spellcheck="false">9</code></p><details class="trilium-collapsible"><summary>答案</summary><h4>C<a id="c" class="toc-anchor" name="c" href="#c">#</a></h4><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> MAX(a, b) ((a) &gt; (b) ? (a) : (b))</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> MAX3(a, b, c) MAX(MAX(a, b), c)</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> x, y, z;
+	<span class="hljs-keyword">if</span>(<span class="hljs-built_in">scanf</span>(<span class="hljs-string">&quot;%d %d %d&quot;</span>, &amp;x, &amp;y, &amp;z) != <span class="hljs-number">3</span>){
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+	}
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d&quot;</span>, <span class="hljs-built_in">MAX3</span>(x, y, z));
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h4>C++<a id="c-1" class="toc-anchor" name="c-1" href="#c-1">#</a></h4><pre><code class="language-text-x-c-src hljs"><span class="hljs-selector-id">#include</span> &lt;iostream&gt;
+
+<span class="hljs-selector-id">#define</span> MAX(<span class="hljs-selector-tag">a</span>, <span class="hljs-selector-tag">b</span>) ((<span class="hljs-selector-tag">a</span>) &gt; (<span class="hljs-selector-tag">b</span>) ? (<span class="hljs-selector-tag">a</span>) : (b))
+#define <span class="hljs-built_in">MAX3</span>(a, b, c) <span class="hljs-built_in">MAX</span>(<span class="hljs-built_in">MAX</span>(a, b), c)
+
+int <span class="hljs-built_in">main</span>(){
+	int <span class="hljs-attribute">x</span>, <span class="hljs-attribute">y</span>, z;
+	std::cin &gt;&gt; x &gt;&gt; y &gt;&gt; z;
+	std::cout &lt;&lt; <span class="hljs-built_in">MAX3</span>(x, y, z);
+	return <span class="hljs-number">0</span>;
+}</code></pre></details>
                 
                 
             </div>
@@ -2663,6 +2842,128 @@
     </a>
 
     
+        <ul>
+            
+                
+
+<li>
+    <a href="#语法详解">
+        <span>语法详解</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#define">
+        <span>#define</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#名字">
+        <span>名字</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#内容后面不要加分号">
+        <span>内容后面不要加分号</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#它只是替换-并非变量">
+        <span>它只是替换，并非变量</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#编译器自带的宏">
+        <span>编译器自带的宏</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#带参数的宏">
+        <span>带参数的宏</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#关于替换规则">
+        <span>关于替换规则</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#宏-函数-内联函数对比">
+        <span>宏、函数、内联函数对比</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#可变参数的宏">
+        <span>可变参数的宏</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
 </li>
 
                     
@@ -2673,6 +2974,132 @@
         <span>宏运算符</span>
     </a>
 
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#语法详解-1">
+        <span>语法详解</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#字符串化">
+        <span># 字符串化</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#记号粘接">
+        <span>## 记号粘接</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#两个符号的限制">
+        <span>两个符号的限制</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+                    
+                        
+
+<li>
+    <a href="#小结">
+        <span>小结</span>
+    </a>
+
+    
+</li>
+
+                    
+                        
+
+<li>
+    <a href="#习题">
+        <span>习题</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#1-猜输出">
+        <span>1. 猜输出</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#2-三个数的最大值">
+        <span>2. 三个数的最大值</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#c">
+        <span>C</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#c-1">
+        <span>C++</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
     
 </li>
 

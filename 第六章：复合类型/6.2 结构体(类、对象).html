@@ -2784,7 +2784,69 @@ public:
 
 <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
 	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
-}</code></pre><p>编译报错：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-keyword">error: </span>expected &#x27;:&#x27;, &#x27;,&#x27;, &#x27;;&#x27;, &#x27;}&#x27; or &#x27;__attribute__&#x27; before &#x27;{&#x27; token</code></pre><p>所以成员函数是 C++ 的 struct 才有的语法，C 的 struct 只能装数据。</p><p>总结：在 C++ 里，struct 和 class 几乎可以互换，唯一区别就是默认访问权限（struct 公开、class 私有）。在 C 里，struct 更受限：声明要写 <code spellcheck="false">struct</code>，而且不能有成员函数。</p><h2>union<a id="union" class="toc-anchor" name="union" href="#union">#</a></h2><p><strong>struct 的每个成员各占各的内存；union 的所有成员共用同一块内存</strong>。</p><p>基础语法：</p><pre><code class="language-text-x-c-src hljs">union 联合体名 {
+}</code></pre><p>编译报错：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-keyword">error: </span>expected &#x27;:&#x27;, &#x27;,&#x27;, &#x27;;&#x27;, &#x27;}&#x27; or &#x27;__attribute__&#x27; before &#x27;{&#x27; token</code></pre><p>所以成员函数是 C++ 的 struct 才有的语法，C 的 struct 只能装数据。</p><p>总结：在 C++ 里，struct 和 class 几乎可以互换，唯一区别就是默认访问权限（struct 公开、class 私有）。在 C 里，struct 更受限：声明要写 <code spellcheck="false">struct</code>，而且不能有成员函数。</p><h3>this<a id="this" class="toc-anchor" name="this" href="#this">#</a></h3><p>前面说成员函数里能直接写 <code spellcheck="false">age</code>，不用写成 <code spellcheck="false">s.age</code>。为什么？其实隐藏了一个指针，它叫 <code spellcheck="false">this</code>。</p><p><code spellcheck="false">this</code> 是指向“调用这个函数的那个对象”的指针。谁调它，它就指向谁：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Student</span> {
+<span class="hljs-keyword">public</span>:
+	<span class="hljs-type">int</span> age;
+	<span class="hljs-function">Student* <span class="hljs-title">self</span><span class="hljs-params">()</span></span>{		<span class="hljs-comment">// 成员函数：把自己的地址还回去</span>
+		<span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>;		<span class="hljs-comment">// this 就是指向当前对象的指针</span>
+	}
+};
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	Student a, b;
+	a.age = <span class="hljs-number">18</span>;
+	b.age = <span class="hljs-number">20</span>;
+	std::cout &lt;&lt; (a.<span class="hljs-built_in">self</span>() == &amp;a) &lt;&lt; <span class="hljs-string">&quot; &quot;</span> &lt;&lt; (b.<span class="hljs-built_in">self</span>() == &amp;b) &lt;&lt; <span class="hljs-string">&quot; &quot;</span> &lt;&lt; (a.<span class="hljs-built_in">self</span>() == &amp;b);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-symbol">1 </span><span class="hljs-number">1</span> <span class="hljs-number">0</span></code></pre><p><code spellcheck="false">a.self()</code> 拿到的地址就是 <code spellcheck="false">&amp;a</code>，<code spellcheck="false">b</code> 也一样；拿 <code spellcheck="false">a</code> 的 <code spellcheck="false">this</code> 去和 <code spellcheck="false">&amp;b</code> 比，当然是假（输出 0）。所以很简单，<code spellcheck="false">a</code> 调就是 <code spellcheck="false">&amp;a</code>，<code spellcheck="false">b</code> 调就是 <code spellcheck="false">&amp;b</code>。</p><p><code spellcheck="false">this-&gt;age</code> 和直接写 <code spellcheck="false">age</code> 完全等价，因为编译器默认了是<code spellcheck="false">this</code>成员。</p><h4>用处一：同名变量<a id="用处一-同名变量" class="toc-anchor" name="用处一-同名变量" href="#用处一-同名变量">#</a></h4><p>最常见的场景是成员和某个变量相同，成员变量就会被<strong>遮蔽</strong>(这是前面域和变量的内容)，为了区分开来二者：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Student</span> {
+<span class="hljs-keyword">public</span>:
+	<span class="hljs-type">int</span> age;
+	<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">setAge</span><span class="hljs-params">(<span class="hljs-type">int</span> age)</span></span>{
+		<span class="hljs-keyword">this</span>-&gt;age = age;	<span class="hljs-comment">// 左边 this-&gt;age 是成员，右边 age 是参数</span>
+	}
+};
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	Student s;
+	s.<span class="hljs-built_in">setAge</span>(<span class="hljs-number">18</span>);
+	std::cout &lt;&lt; s.age;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">18</code></pre><h4>用处二：返回自己<a id="用处二-返回自己" class="toc-anchor" name="用处二-返回自己" href="#用处二-返回自己">#</a></h4><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Student</span> {
+<span class="hljs-keyword">public</span>:
+	<span class="hljs-type">int</span> age;
+	<span class="hljs-function">Student&amp; <span class="hljs-title">setAge</span><span class="hljs-params">(<span class="hljs-type">int</span> age)</span></span>{
+		<span class="hljs-keyword">this</span>-&gt;age = age;
+		<span class="hljs-keyword">return</span> *<span class="hljs-keyword">this</span>;			<span class="hljs-comment">// 返回对象本身，非指针</span>
+	}
+};
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	Student s;
+	s.<span class="hljs-built_in">setAge</span>(<span class="hljs-number">18</span>).<span class="hljs-built_in">setAge</span>(<span class="hljs-number">20</span>);	<span class="hljs-comment">// 一次接一次地调用</span>
+	std::cout &lt;&lt; s.age;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">20</code></pre><h4>仅成员函数可用<a id="仅成员函数可用" class="toc-anchor" name="仅成员函数可用" href="#仅成员函数可用">#</a></h4><p>只可在某个类的成员函数内使用<code spellcheck="false">this</code>，其余地方会报错。</p><p>所以，C 语言没有 <code spellcheck="false">this</code>。C 的 struct 甚至无法使用成员函数。C++ 的 <code spellcheck="false">this</code>，本质是编译器帮你做了传入<code spellcheck="false">this</code>指针这一步：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Student</span> {
+	<span class="hljs-type">int</span> age;
+};
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">setAge</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> Student* self, <span class="hljs-type">int</span> age)</span></span>{
+	self-&gt;age = age;		<span class="hljs-comment">// 自己把“this”传进来</span>
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Student</span> s;
+	<span class="hljs-built_in">setAge</span>(&amp;s, <span class="hljs-number">18</span>);
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d&quot;</span>, s.age);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">18</code></pre><h2>union<a id="union" class="toc-anchor" name="union" href="#union">#</a></h2><p><strong>struct 的每个成员各占各的内存；union 的所有成员共用同一块内存</strong>。</p><p>基础语法：</p><pre><code class="language-text-x-c-src hljs">union 联合体名 {
 	成员<span class="hljs-number">1</span><span class="hljs-comment">;</span>
 	成员<span class="hljs-number">2</span><span class="hljs-comment">;</span>
 	...
@@ -2986,6 +3048,54 @@ public:
 <li>
     <a href="#2-c-的-struct-没有成员函数">
         <span>2. C 的 struct 没有成员函数</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#this">
+        <span>this</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#用处一-同名变量">
+        <span>用处一：同名变量</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#用处二-返回自己">
+        <span>用处二：返回自己</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#仅成员函数可用">
+        <span>仅成员函数可用</span>
     </a>
 
     
