@@ -1274,7 +1274,15 @@
 							"isExpanded": false,
 							"type": "text",
 							"mime": "text/html",
-							"attributes": [],
+							"attributes": [
+								{
+									"type": "relation",
+									"name": "internalLink",
+									"value": "9Knly80hb2dR",
+									"isInheritable": false,
+									"position": 10
+								}
+							],
 							"format": "html",
 							"dataFileName": "7.3 条件编译.html",
 							"attachments": []
@@ -1291,7 +1299,7 @@
 					"title": "第八章：泛型编程",
 					"notePosition": 100,
 					"prefix": null,
-					"isExpanded": false,
+					"isExpanded": true,
 					"type": "text",
 					"mime": "text/html",
 					"attributes": [],

@@ -1745,7 +1745,7 @@
         C与C++(自制教程)
     </a>
     
-        <div class="header-button-placeholder"></div>
+        <button aria-label="切换目录" id="toc-pane-toggle-button" class="header-button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10V7h2v2h-2zm0 6h2v-2h-2v2z"></path></svg></button>
     
 </div>
 <div id="split-pane">
@@ -2623,11 +2623,153 @@
     </div>
     <div id="right-pane">
         <div id="main">
-            <div id="content" class="type-text ck-content no-content">
+            <div id="content" class="type-text ck-content">
                 
                     <h1 id="title">7.3 条件编译</h1>
                 
-                    <p>此笔记没有内容。</p>
+                    
+                    <p>条件编译，也就是满足条件才会被预处理器保留的代码，如果不符合条件，编译器将完全看不到代码。</p><h2>基本语法<a id="基本语法" class="toc-anchor" name="基本语法" href="#基本语法">#</a></h2><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> 宏名			<span class="hljs-comment">// 如果这个宏定义过，就编译下面这段代码</span></span>
+	代码...
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span>				<span class="hljs-comment">// 到这里结束</span></span></code></pre><p><code spellcheck="false">#ifdef 宏名</code> 的意思是：如果这个宏前面定义过，就保留到 <code spellcheck="false">#endif</code> 之间的代码</p><p>几种常见写法：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> DEBUG</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;调试信息\n&quot;</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">ifndef</span> 名字			<span class="hljs-comment">// 如果没定义过宏则保留代码</span></span>
+	<span class="hljs-comment">// 代码内容</span>
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> 表达式			<span class="hljs-comment">// 表达式非 0 才编译</span></span>
+	...
+<span class="hljs-meta">#<span class="hljs-keyword">elif</span> 表达式			<span class="hljs-comment">// 上一个不成立，再来判断这个</span></span>
+	...
+<span class="hljs-meta">#<span class="hljs-keyword">else</span>				<span class="hljs-comment">// 都不成立</span></span>
+	...
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span></code></pre><p>假设我们在写一个程序，想临时打印几个变量的值来观察，又不想每次删掉这些打印语句：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> DEBUG			<span class="hljs-comment">// 打开调试开关</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> a = <span class="hljs-number">3</span>, b = <span class="hljs-number">5</span>;
+
+<span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> DEBUG</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;调试：a = %d, b = %d\n&quot;</span>, a, b);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;a + b = %d\n&quot;</span>, a + b);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">调试：<span class="hljs-selector-tag">a</span> = <span class="hljs-number">3</span>, <span class="hljs-selector-tag">b</span> = <span class="hljs-number">5</span>
+<span class="hljs-selector-tag">a</span> + <span class="hljs-selector-tag">b</span> = <span class="hljs-number">8</span></code></pre><p>现在把第 3 行的 <code spellcheck="false">#define DEBUG</code> 删掉（或者前面加 <code spellcheck="false">//</code> 注释掉，当开关用）：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-comment">// #define DEBUG		// 把开关关掉</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> a = <span class="hljs-number">3</span>, b = <span class="hljs-number">5</span>;
+
+<span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> DEBUG</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;调试：a = %d, b = %d\n&quot;</span>, a, b);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;a + b = %d\n&quot;</span>, a + b);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>再编译运行：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-selector-tag">a</span> + <span class="hljs-selector-tag">b</span> = <span class="hljs-number">8</span></code></pre><h3>语法详解<a id="语法详解" class="toc-anchor" name="语法详解" href="#语法详解">#</a></h3><h4>#ifdef 和 #ifndef<a id="ifdef-和-ifndef" class="toc-anchor" name="ifdef-和-ifndef" href="#ifdef-和-ifndef">#</a></h4><p><code spellcheck="false">#ifdef 宏名</code> 是 if defined 的缩写，判断“这个宏定义过没有”。<code spellcheck="false">#ifndef 宏名</code> 是 if not defined，就是对宏是否存在取反。</p><p><strong>注意，这只判断宏是否定义过，跟你的值是什么没有关系。</strong></p><p>例如：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> DEBUG 0			<span class="hljs-comment">// 值是 0，但“定义过”这个事实不变</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+<span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> DEBUG</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;DEBUG 定义了\n&quot;</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">else</span></span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;DEBUG 没定义\n&quot;</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-built_in">DEBUG</span> 定义了</code></pre><h4>#else 和 #elif<a id="else-和-elif" class="toc-anchor" name="else-和-elif" href="#else-和-elif">#</a></h4><p>和 if/else 一样，条件编译也能加分支。<code spellcheck="false">#else</code> 就是“否则”；<code spellcheck="false">#elif 表达式</code> 就是预处理版的 else if，可以在 <code spellcheck="false">#endif</code> 之前接好几个。</p><h4>#if 和 defined<a id="if-和-defined" class="toc-anchor" name="if-和-defined" href="#if-和-defined">#</a></h4><p><code spellcheck="false">#ifdef</code> 只能判断一个宏，想一次判断多个条件，或者用宏的值做比较，可以使用 <code spellcheck="false">#if</code>。</p><p><code spellcheck="false">#if</code> 后面跟的是一个常量表达式，非 0 就编译：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">if</span> LEVEL &gt;= 2</span>
+	...
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span></code></pre><p><code spellcheck="false">defined(宏名)</code> 是一个运算符，判断宏定义过没有，返回值是 0 或 1。所以 <code spellcheck="false">#ifdef X</code> 和 <code spellcheck="false">#if defined(X)</code> 等价。有了它，我们还能组合逻辑运算符：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> A</span>
+<span class="hljs-comment">/* #define B */</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> defined(A) &amp;&amp; !defined(B)</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;A 有定义，B 无定义\n&quot;</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>运行结果：</p><pre><code class="language-text-x-trilium-auto hljs"><span class="hljs-selector-tag">A</span> 有定义，<span class="hljs-selector-tag">B</span> 无定义</code></pre><h4>不满足条件的代码编译器无法得到<a id="不满足条件的代码编译器无法得到" class="toc-anchor" name="不满足条件的代码编译器无法得到" href="#不满足条件的代码编译器无法得到">#</a></h4><p>让我们试试，把一段明显有语法错误的代码包进 <code spellcheck="false">#if 0</code> 里：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> 0</span>
+	<span class="hljs-comment">// 这段代码根本不会被编译，里面写错也没关系</span>
+	<span class="hljs-type">int</span> x = ;
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d&quot;</span>, x);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;正常输出\n&quot;</span>);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p><code spellcheck="false">#if 0</code> 不成立，所以中间段落不会被保留，编译器不会看见它。运行结果：</p><pre><code class="language-text-x-trilium-auto hljs">正常输出</code></pre><p>把 <code spellcheck="false">#if 0</code> 和 <code spellcheck="false">#endif</code> 删掉再编译一次，就会报错了：</p><pre><code class="language-text-x-trilium-auto hljs">main.c:<span class="hljs-number">5</span>:<span class="hljs-number">17</span>: <span class="hljs-keyword">error</span>: expected <span class="hljs-keyword">expression</span> before <span class="hljs-string">&#x27;;&#x27;</span> token
+    <span class="hljs-number">5</span> |         <span class="hljs-keyword">int</span> x = ;
+      |                 ^</code></pre><aside class="admonition tip"><p>条件编译的一个使用案例是：例如你做了一个应用，想要在不同设备上运行，但是不同设备上的代码肯定需要不一样，这时候我们就可以条件编译判断平台，这样我们的代码很多地方就不用为每个平台编写一份</p></aside><h2>头文件保护<a id="头文件保护" class="toc-anchor" name="头文件保护" href="#头文件保护">#</a></h2><p>&nbsp;7.1 里我们自己写的 mylib.h 会发现它被包含两次，就会报错 redefinition（重复定义）。</p><p>回顾一下，mylib.h 里是完整的函数定义：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>{
+	<span class="hljs-keyword">return</span> a + b;
+}</code></pre><p>main.c 里不小心包含了两次：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;mylib.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;mylib.h&quot;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, <span class="hljs-built_in">add</span>(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>));
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>编译报错：</p><pre><code class="language-text-x-trilium-auto hljs">In <span class="hljs-keyword">file</span> included <span class="hljs-keyword">from</span> main.c:<span class="hljs-number">3</span>:
+mylib.h:<span class="hljs-number">1</span>:<span class="hljs-number">5</span>: error: redefinition of <span class="hljs-string">&#x27;add&#x27;</span>
+    <span class="hljs-number">1</span> | <span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">add</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> a, <span class="hljs-built_in">int</span> b</span>)</span>{
+      |     ^~~
+In <span class="hljs-keyword">file</span> included <span class="hljs-keyword">from</span> main.c:<span class="hljs-number">2</span>:
+mylib.h:<span class="hljs-number">1</span>:<span class="hljs-number">5</span>: note: previous definition of <span class="hljs-string">&#x27;add&#x27;</span> <span class="hljs-keyword">with</span> type <span class="hljs-string">&#x27;int(int,  int)&#x27;</span>
+    <span class="hljs-number">1</span> | <span class="hljs-function"><span class="hljs-built_in">int</span> <span class="hljs-title">add</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> a, <span class="hljs-built_in">int</span> b</span>)</span>{
+      |     ^~~</code></pre><p>7.1 给的解决办法是“声明和实现分开”。现在有了条件编译，还有一个更省事的办法：给头文件加一层“保护”，让它的内容不管被包含多少次，都只会生效一次。</p><p>改过的 mylib.h 长这样：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">ifndef</span> MYLIB_H</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> MYLIB_H</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span></span>{
+	<span class="hljs-keyword">return</span> a + b;
+}
+
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span></code></pre><p>再编译 main.c，这次顺利通过，运行结果是 <code spellcheck="false">3</code>。</p><p>它的原理是什么呢？第一次包含 mylib.h 时，MYLIB_H 这个名字还没定义，于是 <code spellcheck="false">#ifndef MYLIB_H</code> 成立，然后，先把 MYLIB_H 定义出来，再定义 add。</p><p>等到第二次再包含 mylib.h 时，MYLIB_H 已经定义了，<code spellcheck="false">#ifndef</code> 不成立，从 <code spellcheck="false">#ifndef</code> 到 <code spellcheck="false">#endif</code> 的整段内容被直接跳过，add 不会被复制第二次。</p><p>这个“保护宏”一般就用头文件名，全大写、把点换成下划线：mylib.h 就用 MYLIB_H。这是几乎每个C/C++程序员都爱用的规则，你翻遍所有开源项目，几乎都是这样命名</p><aside class="admonition tip"><p>真实项目里，头文件通常还是“只放声明”（7.1 的做法）。保护宏主要防的是“间接重复包含”：比如 a.h 被 b.h 和 c.h 包含，main.c 又把 b.h、c.h 都包含，那 a.h 的内容就会重复出现。这就会导致重定义的问题出现。</p></aside><h2>小结<a id="小结" class="toc-anchor" name="小结" href="#小结">#</a></h2><p>条件编译就是根据条件决定是否保留代码，不保留就不会被编译器看到。</p><p>我们的第七章就结束了，基本的预处理就这些。</p><p>下一章：<a class="reference-link type-text" href="../%E7%AC%AC%E5%85%AB%E7%AB%A0%EF%BC%9A%E6%B3%9B%E5%9E%8B%E7%BC%96%E7%A8%8B.html"><span><span class="tn-icon bx bx-folder"></span>第八章：泛型编程</span></a></p><h2>习题<a id="习题" class="toc-anchor" name="习题" href="#习题">#</a></h2><h3>1. 猜输出<a id="1-猜输出" class="toc-anchor" name="1-猜输出" href="#1-猜输出">#</a></h3><p>不运行代码，猜猜下面程序输出什么，再运行验证：</p><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> LEVEL 2</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> LEVEL &gt;= 2</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;高级功能\n&quot;</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">elif</span> LEVEL &gt;= 1</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;基础功能\n&quot;</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">else</span></span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;无功能\n&quot;</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p>本题推荐最大时长：2分钟</p><details class="trilium-collapsible"><summary>答案</summary><p>输出“高级功能”。LEVEL 的值是 2，<code spellcheck="false">#if LEVEL &gt;= 2</code> 成立，走第一个分支；后面两个分支直接不编译。</p></details><h3>2. 调试开关<a id="2-调试开关" class="toc-anchor" name="2-调试开关" href="#2-调试开关">#</a></h3><p>写一个程序，读入一个整数 n，输出它的平方。再定义一个宏 <code spellcheck="false">DEBUG</code>：当 DEBUG 被定义时，在输出平方之前，额外先输出一行读到的原始值。</p><p>输入的整数满足&nbsp;<span class="math-tex">\(-1000 \le n \le 1000\)</span>。</p><p>本题推荐最大时长：6分钟</p><p>题目输入案例：<code spellcheck="false">5</code></p><p>输出结果案例：</p><pre><code class="language-text-x-trilium-auto hljs">读到了：5
+25</code></pre><details class="trilium-collapsible"><summary>答案</summary><h4>C<a id="c" class="toc-anchor" name="c" href="#c">#</a></h4><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> DEBUG</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> n;
+	<span class="hljs-keyword">if</span>(<span class="hljs-built_in">scanf</span>(<span class="hljs-string">&quot;%d&quot;</span>, &amp;n) != <span class="hljs-number">1</span>){
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+	}
+<span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> DEBUG</span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;读到了：%d\n&quot;</span>, n);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+	<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d&quot;</span>, n * n);
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h4>C++<a id="c-1" class="toc-anchor" name="c-1" href="#c-1">#</a></h4><pre><code class="language-text-x-c-src hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> DEBUG</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span>{
+	<span class="hljs-type">int</span> n;
+	std::cin &gt;&gt; n;
+<span class="hljs-meta">#<span class="hljs-keyword">ifdef</span> DEBUG</span>
+	std::cout &lt;&lt; <span class="hljs-string">&quot;读到了：&quot;</span> &lt;&lt; n &lt;&lt; <span class="hljs-string">&quot;\n&quot;</span>;
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+	std::cout &lt;&lt; n * n;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre></details>
                 
                 
             </div>
@@ -2649,6 +2791,172 @@
                 
             </footer>
         </div>
+        
+            <div id="toc-pane">
+                <h3>本页内容</h3>
+                <ul id="toc">
+                    
+                        
+
+<li>
+    <a href="#基本语法">
+        <span>基本语法</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#语法详解">
+        <span>语法详解</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#ifdef-和-ifndef">
+        <span>#ifdef 和 #ifndef</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#else-和-elif">
+        <span>#else 和 #elif</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#if-和-defined">
+        <span>#if 和 defined</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#不满足条件的代码编译器无法得到">
+        <span>不满足条件的代码编译器无法得到</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+                    
+                        
+
+<li>
+    <a href="#头文件保护">
+        <span>头文件保护</span>
+    </a>
+
+    
+</li>
+
+                    
+                        
+
+<li>
+    <a href="#小结">
+        <span>小结</span>
+    </a>
+
+    
+</li>
+
+                    
+                        
+
+<li>
+    <a href="#习题">
+        <span>习题</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#1-猜输出">
+        <span>1. 猜输出</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#2-调试开关">
+        <span>2. 调试开关</span>
+    </a>
+
+    
+        <ul>
+            
+                
+
+<li>
+    <a href="#c">
+        <span>C</span>
+    </a>
+
+    
+</li>
+
+            
+                
+
+<li>
+    <a href="#c-1">
+        <span>C++</span>
+    </a>
+
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+            
+        </ul>
+    
+</li>
+
+                    
+                </ul>
+            </div>
         
     </div>
 </div>
